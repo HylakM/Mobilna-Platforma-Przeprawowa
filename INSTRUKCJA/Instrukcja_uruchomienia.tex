@@ -1,0 +1,157 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{tgtermes}
+\usepackage[lmargin=25mm,rmargin=25mm,tmargin=25mm,bmargin=25mm]{geometry}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{labelsep=period, font=footnotesize}
+\onehalfspacing
+\emergencystretch=3em
+\setlength{\parindent}{10mm}
+\setlist{itemsep=2pt}
+
+\title{\textbf{Prototyp wystawowy robota przęsłowego}\\[4pt]\large Instrukcja uruchomienia i obsługi}
+\author{Mateusz Hyla}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Wprowadzenie}
+
+W instrukcji opisano kolejne kroki potrzebne do przygotowania oprogramowania, uruchomienia robota i jego obsługi. Instrukcja dotyczy programu sterującego \texttt{RobotPrzeslowy.ino}, znajdującego się w katalogu \texttt{SRC/RobotPrzeslowy}.
+
+\section{Wymagane oprogramowanie}
+
+Do skompilowania i wgrania programu potrzebne są:
+\begin{itemize}
+    \item środowisko Arduino IDE (program przygotowano w wersji 2.3.10),
+    \item pakiet płytek \texttt{esp32\_bluepad32} w wersji 4.1.0, zawierający bibliotekę Bluepad32 (\url{https://github.com/ricardoquesada/bluepad32}),
+    \item biblioteka Adafruit PWM Servo Driver w wersji 3.0.3 (\url{https://github.com/adafruit/Adafruit-PWM-Servo-Driver-Library}).
+\end{itemize}
+Biblioteki Wire i Preferences są częścią pakietu płytek i nie wymagają osobnej instalacji.
+
+Instalacja przebiega następująco:
+\begin{enumerate}
+    \item W Arduino IDE otworzyć \textit{File $\rightarrow$ Preferences} i w polu \textit{Additional boards manager URLs} dodać adres pakietu \texttt{esp32\_bluepad32} podany w dokumentacji biblioteki Bluepad32.
+    \item W menedżerze płytek (\textit{Tools $\rightarrow$ Board $\rightarrow$ Boards Manager}) wyszukać i zainstalować pakiet \texttt{esp32\_bluepad32}.
+    \item W menedżerze bibliotek (\textit{Tools $\rightarrow$ Manage Libraries}) wyszukać i zainstalować bibliotekę \textit{Adafruit PWM Servo Driver Library}.
+\end{enumerate}
+
+\section{Wgranie programu}
+
+\begin{enumerate}
+    \item Otworzyć plik \texttt{SRC/RobotPrzeslowy/RobotPrzeslowy.ino} w Arduino IDE.
+    \item W menu \textit{Tools $\rightarrow$ Board} wybrać płytkę \textit{ESP32 Dev Module} z pakietu \texttt{esp32\_bluepad32}.
+    \item Podłączyć mikrokontroler ESP32 do komputera kablem USB i wybrać odpowiedni port w menu \textit{Tools $\rightarrow$ Port}.
+    \item Skompilować i wgrać program przyciskiem \textit{Upload}.
+    \item Otworzyć monitor portu szeregowego (\textit{Tools $\rightarrow$ Serial Monitor}) i ustawić prędkość 115\,200~bit/s. Po restarcie mikrokontrolera pojawi się komunikat startowy oraz lista komend.
+\end{enumerate}
+
+Program można wgrać przy odłączonym akumulatorze. Mikrokontroler jest wtedy zasilany z portu USB, ale serwomechanizmy i siłowniki pozostają bez zasilania.
+
+\section{Przygotowanie do pracy}
+
+\begin{enumerate}
+    \item Naładować akumulator Li-Po 3S ładowarką z funkcją balansowania ogniw do napięcia 12,6~V.
+    \item Ustawić robota na płaskim podłożu ze złożonymi nogami i skrzydłami.
+    \item Upewnić się, że wyłącznik główny SW1 jest wyłączony, i podłączyć akumulator do złącza J1 (plik \texttt{SCHEMAT/Schemat Elektryczny.pdf}).
+    \item Włączyć wyłącznik SW1. Po uruchomieniu program wykonuje sekwencję chowania siłowników, więc niezależnie od wcześniejszego położenia nóg robot zaczyna pracę ze złożonymi nogami.
+\end{enumerate}
+
+\section{Połączenie pada}
+
+\begin{enumerate}
+    \item Włączyć pad 8BitDo w trybie parowania Bluetooth zgodnie z jego instrukcją obsługi. % TODO: uzupełnić kombinację przycisków dla używanego modelu pada
+    \item Pad łączy się z robotem automatycznie. Komunikat o połączeniu pojawia się w monitorze portu szeregowego. Po pierwszym sparowaniu pad przy kolejnych uruchomieniach łączy się sam.
+    \item Program obsługuje tylko jeden pad. Jeżeli pad nie chce się połączyć, należy jednorazowo odkomentować w funkcji \texttt{setup()} wywołanie \texttt{BP32.forgetBluetoothKeys()}, wgrać program, a po skutecznym połączeniu ponownie je zakomentować.
+\end{enumerate}
+
+\section{Obsługa robota}
+
+Przypisanie funkcji do elementów pada przedstawiono w tabeli~\ref{tab:pad}.
+
+\begin{table}[H]
+    \centering
+    \caption{Przypisanie funkcji do elementów pada}
+    \label{tab:pad}
+    \begin{tabular}{l l}
+        \hline
+        \multicolumn{1}{c}{\textbf{Element pada}} & \multicolumn{1}{c}{\textbf{Funkcja}} \\
+        \hline
+        Lewa gałka (góra/dół) & chód do przodu i do tyłu \\
+        Prawa gałka (lewo/prawo) & obrót w miejscu \\
+        Przycisk B & rozłożenie nóg do pionu \\
+        Przycisk X & złożenie nóg \\
+        Przyciski LB / RB & składanie i rozkładanie skrzydeł \\
+        Spusty LT / RT & obniżanie i podnoszenie korpusu \\
+        Krzyżak lewo/prawo & skrócenie i wydłużenie cyklu kroku \\
+        Krzyżak góra/dół & zwiększenie i zmniejszenie uniesienia stopy \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Typowa kolejność czynności jest następująca:
+\begin{enumerate}
+    \item Przyciskiem B rozłożyć nogi do pionu. Siłowniki pozostają wtedy schowane.
+    \item Spustem RT podnieść korpus na wysokość roboczą.
+    \item Przyciskami LB i RB rozłożyć skrzydła.
+    \item Lewą gałką sterować chodem do przodu i do tyłu, a prawą obrotem w miejscu. Robot rusza po wychyleniu gałki poza strefę martwą i zatrzymuje się w pozycji stojącej po jej puszczeniu.
+    \item Krzyżakiem można w trakcie pracy zmieniać czas cyklu kroku (lewo/prawo) oraz wysokość uniesienia stopy (góra/dół).
+\end{enumerate}
+Po utracie połączenia z padem robot przerywa chód i wraca do pozycji stojącej.
+
+\section{Wyłączenie robota}
+
+\begin{enumerate}
+    \item Zatrzymać robota, puszczając gałki.
+    \item Przyciskami LB i RB złożyć skrzydła.
+    \item Spustem LT obniżyć korpus, a następnie przyciskiem X złożyć nogi.
+    \item Wyłączyć wyłącznik SW1 i odłączyć akumulator.
+\end{enumerate}
+
+\section{Komendy portu szeregowego}
+
+Robota można również obsługiwać z monitora portu szeregowego, wpisując jednoznakowe komendy zestawione w tabeli~\ref{tab:komendy}. Służą one głównie do diagnostyki i strojenia. Przed uruchomieniem chodu komendą \texttt{s} nogi muszą być rozłożone komendą \texttt{b} lub przyciskiem B.
+
+\begin{table}[H]
+    \centering
+    \caption{Komendy portu szeregowego programu sterującego}
+    \label{tab:komendy}
+    \begin{tabularx}{\textwidth}{c X}
+        \hline
+        \textbf{Komenda} & \multicolumn{1}{c}{\textbf{Działanie}} \\
+        \hline
+        \texttt{s} & uruchomienie i zatrzymanie chodu do przodu \\
+        \texttt{p} & powrót do pozycji stojącej \\
+        \texttt{b} / \texttt{x} & rozłożenie nóg do pionu / schowanie siłowników \\
+        \texttt{k} / \texttt{K} & wydłużenie / skrócenie kroku o 5~mm \\
+        \texttt{w} / \texttt{W} & zwiększenie / zmniejszenie uniesienia stopy o 5~mm \\
+        \texttt{h} / \texttt{H} & podniesienie / obniżenie korpusu o 5~mm \\
+        \texttt{+} / \texttt{-} & wydłużenie / skrócenie czasu klatki o 5~ms (minimum 20~ms) \\
+        \texttt{f} / \texttt{F} & zwiększenie / zmniejszenie liczby punktów tablicy na klatkę (1, 2, 4, 5 lub 10) \\
+        \texttt{d} & test par nóg położonych po przekątnej \\
+        \texttt{t} & test pojedynczej nogi wybranej komendą \texttt{n} \\
+        \texttt{m} & test kanałów siłowników \\
+        \texttt{n} & wybór nogi do korekty długości (wszystkie, FL, FR, BL, BR) \\
+        \texttt{o} / \texttt{O} & zwiększenie / zmniejszenie korekty długości wybranej nogi \\
+        \texttt{j} / \texttt{J} & zwiększenie / zmniejszenie kroku korekty o 0,5~mm \\
+        \texttt{r} & wyzerowanie wszystkich korekt \\
+        \texttt{z} & zapis korekt w pamięci nieulotnej \\
+        \texttt{i} & wyświetlenie aktualnych korekt \\
+        \texttt{?} & wyświetlenie listy komend \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Korekty długości nóg zapisane komendą \texttt{z} są wczytywane automatycznie przy każdym uruchomieniu programu.
+
+\end{document}

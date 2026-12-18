@@ -1,0 +1,28 @@
+# Nagrania – publikowane jako pliki w GitHub Releases
+VIDEO/
+*.mp4
+
+# KiCad – lokalne ustawienia, kopie zapasowe, historia
+*.kicad_prl
+*-backups/
+.history/
+_autosave-*
+*.lck
+fp-info-cache
+
+# SolidWorks – pliki tymczasowe
+~$*
+
+# LaTeX – pliki pomocnicze
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# System
+Thumbs.db
+desktop.ini
+.DS_Store
