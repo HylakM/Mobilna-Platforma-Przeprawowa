@@ -74,8 +74,7 @@ float krokOffsetu    = 1.0f;
 const float OFFSET_LIMIT = 25.0f;
 int  wybranaNoga = -1;                    // -1 = wszystkie (offset globalny), 0..3 = konkretna
 
-// FALSE = zawsze startujemy z wartosciami wpisanymi wyzej w kodzie.
-// Ustaw na true, jesli chcesz, zeby offsety zapisane komenda 'z' nadpisywaly kod.
+// false = offsety z kodu, true = offsety zapisane komenda 'z' w pamieci.
 const bool UZYJ_PAMIECI = false;
 
 // Strona nogi (do obrotu w miejscu): +1 = lewa, -1 = prawa
@@ -84,11 +83,10 @@ const float pozPoprzek[4] = { +1.0f, -1.0f, +1.0f, -1.0f };
 // ---------------- ZEBATKI (PCA 0x40, kan. 8-9) ----------------
 const uint8_t  KANAL_ZEBATKA_L = 8;
 const uint8_t  KANAL_ZEBATKA_P = 9;
-const uint16_t ZEBATKA_MIN = 92;    // 77 dawalo 376 us - ponizej progu serwa
+const uint16_t ZEBATKA_MIN = 92;
 const uint16_t ZEBATKA_MAX = 578;
 uint16_t zebatkaL = (ZEBATKA_MIN + ZEBATKA_MAX) / 2;
 uint16_t zebatkaP = (ZEBATKA_MIN + ZEBATKA_MAX) / 2;
-// Oba serwa jada w TE SAMA strone (bez odwracania kierunku).
 const int KROK_ZEBATKI = 5;               // ile jednostek PWM na jeden takt (20 ms)
 
 // ---------------- GEOMETRIA ----------------
@@ -100,15 +98,13 @@ const float wysokoscStopy  = 24.5f;
 const float dlugoscNogiMin = skokSilownikaMin + wysokoscStopy;   // 116.5 mm
 const float dlugoscNogiMax = skokSilownikaMax + wysokoscStopy;   // 158.5 mm
 
-float dlugoscNogiStojaca = 145.0f;        // i tak nadpisane w setup() na maksimum
+float dlugoscNogiStojaca = 145.0f;        // nadpisywane w setup()
 const float xStojaca = L2;
 const float yStojaca = L3;
 float zStojaca = L1 + dlugoscNogiStojaca;
 
-// Po wlaczeniu robot wykonuje dokladnie te sama sekwencje co przycisk X:
-// zjazd silownikow do konca (parami) + obrot nog do poziomu. Dzieki temu
-// po kazdym starcie stan jest znany, niezaleznie od tego, jak robot lezal.
-// Silowniki NIE sa wysuwane - robota podnosi sie potem recznie spustem RT.
+// Po wlaczeniu robot wykonuje sekwencje chowania (jak przycisk X),
+// dzieki czemu po kazdym starcie stan nog jest znany.
 const bool SCHOWAJ_PRZY_STARCIE = true;
 
 // ---------------- SKLADANIE SILOWNIKOW ----------------
@@ -116,14 +112,12 @@ const float KAT_KOLANA_PIONOWO = 90.0f;
 const float KAT_KOLANA_ZLOZONE = 10.0f;
 #define DLUGOSC_ZLOZONA  dlugoscNogiMin
 
-// Kolejnosc ruszania silownikow przy chowaniu/rozkladaniu.
-// Cztery silowniki startujace jednoczesnie daja poczwórny prad rozruchowy
-// i wybijaja bezpiecznik - dlatego domyslnie idziemy parami po przekatnej.
-//   0 = wszystkie naraz (jak wczesniej, wymaga mocnego zasilania)
-//   1 = pary po przekatnej: FL+BR, potem FR+BL   <- domyslne
-//   2 = po jednej nodze: FL, BR, FR, BL (najmniejszy prad, najwolniej)
+// Kolejnosc ruszania silownikow przy chowaniu/rozkladaniu
+// (ograniczenie pradu rozruchowego):
+//   0 = wszystkie naraz
+//   1 = pary po przekatnej: FL+BR, potem FR+BL
+//   2 = po jednej nodze: FL, BR, FR, BL
 const uint8_t  SEKWENCJA_SKLADANIA   = 1;
-// Przerwa miedzy grupami - czas na opadniecie pradu i uspokojenie zasilacza.
 const uint16_t PRZERWA_MIEDZY_GRUPAMI = 500;   // [ms]
 
 bool silownikiSchowane = false;
@@ -179,14 +173,14 @@ const float xPunkty[N_PKT] = {
   -0.879, -0.893, -0.906, -0.919, -0.933, -0.946, -0.96, -0.973, -0.987, -1.0
 };
 
-// PRZESUNIECIE FAZOWE DLA KLUSU (Trot)
+// Przesuniecie fazowe nog dla klusu
 const int przesuniecieFazy[4] = { 0, 100, 100, 0 };   // FL, FR, BL, BR
 
 // Skalowanie tablic na milimetry
 float dlugoscKroku  = 40.0f;   // pelny zakres przod-tyl [mm]
-float wysokoscKroku = 35.0f;   // maks. uniesienie stopy [mm]   <-- WARTOSC STARTOWA
+float wysokoscKroku = 35.0f;   // maks. uniesienie stopy [mm]
 
-// Czas jednej klatki. 40000 us * (200/4) = 2.00 s na cykl.   <-- WARTOSC STARTOWA
+// Czas jednej klatki: 40000 us * (200/4) = 2,00 s na cykl
 uint32_t okresKroku = 40000;   // [us] - nie schodzic ponizej 20000 przy PWM_FREQ 50
 int krokTabeli = 4;            // musi dzielic 200 i 100: 1, 2, 4, 5, 10
 
@@ -194,9 +188,8 @@ bool chodzenie = false;
 int aktualnyPunktGait = 0;
 
 // ---------------- KIERUNEK JAZDY (z pada) ----------------
-// skalaKroku[n]: -1 = ta noga popycha robota do tylu, +1 = do przodu, 0 = dreptanie.
-// Jazda prosto  -> wszystkie takie same.
-// Obrot w miejscu -> lewa strona +, prawa strona - (albo odwrotnie).
+// skalaKroku[n]: -1 = noga popycha robota do tylu, +1 = do przodu, 0 = w miejscu.
+// Jazda prosto - wszystkie skale rowne, obrot - przeciwne znaki po obu stronach.
 float skalaKroku[4] = {0.0f, 0.0f, 0.0f, 0.0f};
 float celSkali[4]   = {0.0f, 0.0f, 0.0f, 0.0f};
 const float SLEW_SKALI = 0.06f;    // maks. zmiana skali na klatke (plynny start/stop)
@@ -238,12 +231,10 @@ float padObrot = 0.0f;    // -1..1, prawa galka lewo/prawo (+ = w prawo)
 const float MARTWA_STREFA_OSI = 0.15f;   // ulamek zakresu galki
 const float PROG_RUCHU        = 0.18f;   // powyzej tego robot zaczyna chodzic
 const int   PROG_SPUSTU       = 300;     // 0..1023, powyzej tego spust liczy sie jako wcisniety
+
 // ---- PREDKOSC ZMIANY WYSOKOSCI ----
-// Cztery silowniki ruszajace w tym samym takcie = poczworny prad rozruchowy
-// i wybity bezpiecznik. Dwa srodki zaradcze, dzialajace razem:
-//   1) mniejszy przyrost + dluzszy takt -> wolniejszy ruch, mniejszy prad,
-//   2) naprzemienne pary po przekatnej  -> w danym takcie jedzie polowa nog.
-// Rozjazd miedzy parami to jeden krok (0.25 mm), wiec korpus zostaje rowno.
+// Male przyrosty i naprzemienne pary po przekatnej ograniczaja prad rozruchowy
+// silownikow. Rozjazd miedzy parami wynosi najwyzej jeden krok.
 const float    KROK_WYSOKOSCI    = 0.25f;  // mm na jeden takt
 const uint16_t TAKT_WYSOKOSCI_MS = 40;     // ms miedzy taktami -> ok. 6 mm/s
 const bool     NAPRZEMIENNE_PARY = true;   // false = wszystkie nogi naraz
@@ -279,7 +270,7 @@ void ustawSerwoKat(uint8_t noga, uint8_t staw, float kat){
   pwmSerwa.setPWM(s.kanal, 0, katNaPWM(s, k));
 }
 
-// Offset reczny dokladany tutaj
+// Ustawienie dlugosci nogi z uwzglednieniem offsetow
 void ustawSilownik(uint8_t noga, float dlugosc){
   const SilownikKalib &s = silownikKalib[noga];
   float dl = dlugosc + offsetGlobalny + offsetNogi[noga];
@@ -298,7 +289,7 @@ void ustawZebatki(){
 }
 
 // ============================================================
-//     KINEMATYKA ODWROTNA (biodro liczone)
+//     KINEMATYKA ODWROTNA
 // ------------------------------------------------------------
 //  Oznaczenia jak w pracy (rys. 3.2):
 //  Widok z boku (x, z):   l4 = x - L2
@@ -308,8 +299,7 @@ void ustawZebatki(){
 //  theta1 = alfa1 + alfa2 - 90,  alfa1 = atan(dxRzut/L3), alfa2 = atan(l7/l6)
 //  theta2 = atan(l4 / dxRzut)
 //  dx     = sqrt(l4^2 + dxRzut^2)
-//  Dla y = yStojaca (= L3) wychodzi dokladnie: theta1 = 0, dxRzut = z - L1,
-//  theta2 = atan(l4/dxRzut), dx = sqrt(l4^2 + dxRzut^2).
+//  Dla y = yStojaca (= L3): theta1 = 0, dxRzut = z - L1.
 // ============================================================
 bool obliczKO(float x, float y, float z, WynikKO &w){
   // --- widok z boku (x, z) ---
@@ -351,7 +341,7 @@ void ruchNoga(uint8_t noga, float x, float y, float z){
   ustawSilownik(noga, w.dlugoscNogi);
 }
 
-// Skala kierunku wchodzi tutaj - to ona robi jazde w tyl i obrot w miejscu
+// Skala kierunku decyduje o jezdzie w tyl i obrocie w miejscu
 void nogaNaPunkcie(uint8_t noga, int punkt){
   int i = punkt % N_PKT;
   ruchNoga(noga, xStojaca + trajX(i) * skalaKroku[noga], yStojaca, zStojaca - trajZ(i));
@@ -402,8 +392,7 @@ void przygotujDoChodu(){
 }
 
 // ---- DWA ZESTAWY LIMITOW WYSOKOSCI ----
-// Fizyczne: pelny skok silownika. Tyle wolno w postoju - robot moze polozyc
-// sie do konca na ziemi albo wyprostowac na maksa.
+// Fizyczne: pelny skok silownika, dozwolony w postoju.
 float minWysokoscFiz(){ return dlugoscNogiMin; }
 float maxWysokoscFiz(){ return dlugoscNogiMax; }
 
@@ -450,9 +439,8 @@ void przejazdWysokosci(float cel){
   ustawWysokoscNog(0b1111, zStojaca);   // wyrownanie - ruch najwyzej o jeden krok
 }
 
-// Wjezdza plynnie w okno robocze tuz przed startem chodu.
-// Bez tego przy niskiej pozie PWM byloby po cichu obcinane i noga
-// "gubilaby" czesc trajektorii.
+// Wjazd w okno robocze tuz przed startem chodu, zeby trajektoria
+// nie byla obcinana przez limity silownika.
 void dopasujWysokoscDoChodu(){
   float dol = minWysokoscChodu(), gora = maxWysokoscChodu();
   if (dol > gora){
@@ -494,21 +482,19 @@ void wysokoscKrokowo(float delta){
 // ============================================================
 //     SKLADANIE / ROZKLADANIE SILOWNIKOW
 // ============================================================
-// Ruszanie czterema silownikami naraz to poczwórny prad rozruchowy - stad
-// przepalone bezpieczniki. Dlatego skladamy grupami, z przerwa na ostygniecie.
 // Zwraca liczbe grup i wypelnia maski nog (bit 0 = FL, 1 = FR, 2 = BL, 3 = BR).
 int grupySkladania(uint8_t *maski, const char **opisy){
   switch (SEKWENCJA_SKLADANIA){
-    case 0:   // wszystkie naraz - stara wersja, tylko dla mocnego zasilania
+    case 0:   // wszystkie naraz
       maski[0] = 0b1111;  opisy[0] = "wszystkie";
       return 1;
-    case 2:   // po jednej nodze - najmniejszy prad, najdluzej trwa
+    case 2:   // po jednej nodze
       maski[0] = 1 << NOGA_FL;  opisy[0] = "FL";
       maski[1] = 1 << NOGA_BR;  opisy[1] = "BR";
       maski[2] = 1 << NOGA_FR;  opisy[2] = "FR";
       maski[3] = 1 << NOGA_BL;  opisy[3] = "BL";
       return 4;
-    default:  // pary po przekatnej - kompromis: 2 silowniki naraz, robot stabilny
+    default:  // pary po przekatnej
       maski[0] = (1 << NOGA_FL) | (1 << NOGA_BR);  opisy[0] = "FL + BR";
       maski[1] = (1 << NOGA_FR) | (1 << NOGA_BL);  opisy[1] = "FR + BL";
       return 2;
@@ -578,8 +564,7 @@ void schowajSilowniki(bool wymus = false, bool przezPion = true){
   LOG("Silowniki schowane (rownolegle do ziemi).\n");
 }
 
-// Sam obrot nog do pionu. Silowniki ZOSTAJA schowane - wysuwa sie je
-// recznie spustami LT/RT, zeby nie ruszaly czterema naraz po rozlozeniu.
+// Obrot nog do pionu. Silowniki zostaja schowane i wysuwa sie je spustami LT/RT.
 void przygotujSilowniki(){
   if (!silownikiSchowane){
     LOG("Silowniki juz w pozycji roboczej - tylko poprawiam poze.\n");
@@ -928,9 +913,8 @@ float os(int32_t wartosc){
   return znak * (fabsf(v) - MARTWA_STREFA_OSI) / (1.0f - MARTWA_STREFA_OSI);
 }
 
-// LB / RB: zebatki (kan. 8 i 9) - oba serwa w te sama strone.
-// Jesli maja jechac przeciwnie, zmien ZNAK_ZEBATKI_P na -1.
-// Dziala takze przy zlozonych nogach - zebatki nie maja z nimi nic wspolnego.
+// LB / RB: zebatki skrzydel (kan. 8 i 9), dzialaja takze przy zlozonych nogach.
+// Jesli serwa maja jechac przeciwnie, zmien ZNAK_ZEBATKI_P na -1.
 void obsluzZebatki(uint16_t btn){
   uint32_t teraz = millis();
   if ((uint32_t)(teraz - ostatniTaktPada) < 20) return;
@@ -984,7 +968,6 @@ void obsluzPada(){
   padGaz   = -os(kontroler->axisY());     // galka w gore = do przodu
   padObrot =  os(kontroler->axisRX());    // w prawo = obrot w prawo
 
-
   // ---------- B / X: przygotowanie / schowanie silownikow ----------
   if (nowe & bB) przygotujSilowniki();
   if (nowe & bX) schowajSilowniki();
@@ -1014,11 +997,8 @@ void obsluzPada(){
   obsluzZebatki(btn);
   uint32_t teraz = millis();
 
-  // LT / RT: wysokosc podstawowa robota (spusty analogowe lub cyfrowe).
-  // Wlasny, wolniejszy takt - zmiana wysokosci rusza silownikami, wiec
-  // musi byc duzo wolniejsza niz obrot zebatek.
-  // Pelny zakres: RT do konca = silownik calkiem wysuniety,
-  //               LT do konca = silownik calkiem schowany (robot na ziemi).
+  // LT / RT: wysokosc robota (spusty analogowe lub cyfrowe), wolniejszy takt
+  // niz dla zebatek. Zakres: od calkowicie schowanych do wysunietych silownikow.
   int lt = kontroler->brake();      // 0..1023
   int rt = kontroler->throttle();   // 0..1023
   if (lt == 0 && (btn & BTN_L2)) lt = 1023;
@@ -1094,9 +1074,8 @@ void setup(){
   pokazOffsety();
 
   // ---- STAN STARTOWY ----
-  // Model wysokosci ustawiamy na "calkiem schowane" ZANIM ruszymy silownikami.
-  // Dzieki temu rampa w schowajSilowniki() nie zaczyna od wysunietej dlugosci,
-  // tylko od razu celuje w minimum - zaden silownik nie jedzie w gore.
+  // Model wysokosci ustawiony na minimum przed ruchem silownikow,
+  // zeby zaden z nich nie wysunal sie podczas sekwencji chowania.
   dlugoscNogiStojaca = DLUGOSC_ZLOZONA;
   zStojaca = L1 + dlugoscNogiStojaca;
 
