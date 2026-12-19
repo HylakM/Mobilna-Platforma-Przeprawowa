@@ -70,7 +70,7 @@ Program można wgrać przy odłączonym akumulatorze. Mikrokontroler jest wtedy 
 \section{Połączenie pada}
 
 \begin{enumerate}
-    \item Włączyć pad 8BitDo w trybie parowania Bluetooth zgodnie z jego instrukcją obsługi. % TODO: uzupełnić kombinację przycisków dla używanego modelu pada
+    \item Włączyć pad 8BitDo. Tryb parowania Bluetooth uruchamia się automatycznie po jego włączeniu.
     \item Pad łączy się z robotem automatycznie. Komunikat o połączeniu pojawia się w monitorze portu szeregowego. Po pierwszym sparowaniu pad przy kolejnych uruchomieniach łączy się sam.
     \item Program obsługuje tylko jeden pad. Jeżeli pad nie chce się połączyć, należy jednorazowo odkomentować w funkcji \texttt{setup()} wywołanie \texttt{BP32.forgetBluetoothKeys()}, wgrać program, a po skutecznym połączeniu ponownie je zakomentować.
 \end{enumerate}
