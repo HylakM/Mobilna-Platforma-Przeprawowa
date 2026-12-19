@@ -28,12 +28,15 @@ pojedynczego robota przęsłowego, opartym na koncepcji samoskładającego się 
 | [`SRC/MobilnaPlatforma/`](SRC/MobilnaPlatforma/) | program sterujący (Arduino IDE, ESP32) |
 | [`INSTRUKCJA/`](INSTRUKCJA/) | instrukcja uruchomienia i obsługi robota (PDF + źródło LaTeX) |
 | [`SCHEMAT/`](SCHEMAT/) | schematy elektryczne w KiCad 10 wraz z bibliotekami symboli oraz eksport do PDF |
-| [`CAD/`](CAD/) | modele części i złożeń w programie SolidWorks |
+| [`CAD/`](CAD/) | modele części i złożeń w programie SolidWorks (Pack and Go, złożenie główne `RobotV4.SLDASM`) |
 
 ### Nagrania
 
 Nagrania chodu robota są dołączone jako pliki do pobrania w zakładce
-[Releases](../../releases) (nie są przechowywane w repozytorium ze względu na rozmiar).
+[Releases](../../releases) (nie są przechowywane w repozytorium ze względu na rozmiar):
+
+- `PierwszeKroki.mp4` – pierwsze próby chodu robota,
+- `FinalnaWersja.mp4` – działanie ostatecznej wersji robota.
 
 ## Szybki start
 
