@@ -1,4 +1,4 @@
-# Robot przęsłowy – prototyp wystawowy
+# Mobilna platforma przeprawowa – prototyp wystawowy
 
 Materiały do pracy inżynierskiej **„Projekt mobilnej platformy przeprawowej”**
 (AGH, Wydział Inżynierii Mechanicznej i Robotyki, kierunek Automatyka Przemysłowa i Robotyka).
@@ -25,7 +25,7 @@ pojedynczego robota przęsłowego, opartym na koncepcji samoskładającego się 
 
 | Katalog | Zawartość |
 |---|---|
-| [`SRC/RobotPrzeslowy/`](SRC/RobotPrzeslowy/) | program sterujący (Arduino IDE, ESP32) |
+| [`SRC/MobilnaPlatforma/`](SRC/MobilnaPlatforma/) | program sterujący (Arduino IDE, ESP32) |
 | [`INSTRUKCJA/`](INSTRUKCJA/) | instrukcja uruchomienia i obsługi robota (PDF + źródło LaTeX) |
 | [`SCHEMAT/`](SCHEMAT/) | schematy elektryczne w KiCad 10 wraz z bibliotekami symboli oraz eksport do PDF |
 | [`CAD/`](CAD/) | modele części i złożeń w programie SolidWorks |
@@ -38,7 +38,7 @@ Nagrania chodu robota są dołączone jako pliki do pobrania w zakładce
 ## Szybki start
 
 1. Zainstalować Arduino IDE, pakiet płytek `esp32_bluepad32` oraz bibliotekę *Adafruit PWM Servo Driver Library*.
-2. Otworzyć `SRC/RobotPrzeslowy/RobotPrzeslowy.ino`, wybrać płytkę *ESP32 Dev Module* i wgrać program.
+2. Otworzyć `SRC/MobilnaPlatforma/MobilnaPlatforma.ino`, wybrać płytkę *ESP32 Dev Module* i wgrać program.
 3. Podłączyć akumulator, włączyć wyłącznik główny i połączyć pad.
 4. Przyciskiem B rozłożyć nogi, spustem RT podnieść korpus, lewą gałką sterować chodem.
 
